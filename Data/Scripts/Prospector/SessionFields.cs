@@ -8,12 +8,14 @@ using VRage.Utils;
 using Sandbox.ModAPI;
 using System.Collections.Concurrent;
 using ParallelTasks;
+using FlightVector.Data.Scripts.Prospector.Helpers;
 
 namespace Prospector2
 {
     public partial class Session : MySessionComponentBase
     {
         HudAPIv2 hudAPI;
+        public NetworkingFilter FilterNetwork = new NetworkingFilter(19307);
         public static Dictionary<string, ScannerConfig> scannerTypes = new Dictionary<string, ScannerConfig>();
         public static Networking Networking = new Networking(5860);
         public static ScannerConfigList serverList = new ScannerConfigList() { cfgList = new List<ScannerConfig>() };
@@ -31,6 +33,7 @@ namespace Prospector2
         internal SerializableDictionary<MyVoxelBase, VoxelScan> voxelScans = new SerializableDictionary<MyVoxelBase, VoxelScan>();
         internal VoxelScanDict voxelScanMemory = new VoxelScanDict() { scans = new SerializableDictionary<long, VoxelScan>() };
         internal MyCubeGrid controlledGrid;
+        internal HashSet<long> filterInvalidIDs = new HashSet<long>();
         internal double currentScannerFOVLimit = 0;
         internal string scanDataSaveFile = "ScanData";
         internal string scannerCfg = "ScannerConfigs.cfg";

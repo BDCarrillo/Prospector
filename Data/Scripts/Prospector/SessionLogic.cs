@@ -8,6 +8,7 @@ using VRageMath;
 using VRage.Voxels;
 using VRage.Game;
 using Sandbox.Game.Entities;
+using System.Collections.Generic;
 
 
 namespace Prospector2
@@ -49,9 +50,9 @@ namespace Prospector2
                 //Pull in new 'roid data
                 if (!Settings.Instance.hideAsteroids && currentScanner != null && currentScannerActive)
                 {
-                    foreach (var objRoid in newRoids.Keys) 
+                    foreach (var objRoid in newRoids.Keys)
                     {
-                        if (voxelScans.Dictionary.ContainsKey(objRoid))
+                        if (objRoid.Closed || objRoid.MarkedForClose || voxelScans.Dictionary.ContainsKey(objRoid) || filterInvalidIDs.Contains(objRoid.EntityId))
                             continue;
                         else if (voxelScanMemory.scans.Dictionary.ContainsKey(objRoid.EntityId))
                             voxelScans.Dictionary.Add(objRoid, voxelScanMemory.scans.Dictionary[objRoid.EntityId]);

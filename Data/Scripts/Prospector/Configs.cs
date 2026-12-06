@@ -11,7 +11,7 @@ namespace Prospector2
         {
             try
             {
-                if (MyAPIGateway.Utilities.FileExistsInWorldStorage(scannerCfg, typeof(ScannerConfig)))//Write config if missing
+                if (MyAPIGateway.Utilities.FileExistsInWorldStorage(scannerCfg, typeof(ScannerConfig)))
                 {
                     var scannerListTemp = new List<ScannerConfig>();
                     TextReader reader = MyAPIGateway.Utilities.ReadFileInWorldStorage(scannerCfg, typeof(ScannerConfig));
@@ -22,6 +22,12 @@ namespace Prospector2
                     serverList.cfgList.Clear();
                     foreach (var temp in scannerListTemp)
                     {
+                        if (temp.scanDistance > 46340)
+                        {
+                            Log.Line($"{modName} {temp.subTypeID} has an unreasonably long range of {temp.scanDistance} that will cause issues.  It has been set to the world maximum of {Math.Sqrt(maxCheckDist)} for this session");
+                            temp.scanDistance = (int)Math.Sqrt(maxCheckDist);
+                        }
+
                         serverList.cfgList.Add(temp);
                         scannerTypes.Add(temp.subTypeID, temp);
                     }

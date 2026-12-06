@@ -1,6 +1,7 @@
 ﻿using Digi.NetworkProtobufProspector;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
+using System.Collections.Generic;
 using VRage.Game.Components;
 using VRage.Game.Entity;
 using VRage.Game.ModAPI;
@@ -10,6 +11,24 @@ namespace Prospector2
 {
     public partial class Session : MySessionComponentBase
     {
+        public void Filter(List<long> invalid)
+        {
+            filterInvalidIDs = new HashSet<long>(invalid);
+            var removed = 0;
+            var purgeList = new List<MyVoxelBase>();
+            foreach (var objRoid in voxelScans.Dictionary.Keys)
+            { 
+                if (invalid.Contains(objRoid.EntityId))
+                {
+                    removed++;
+                    purgeList.Add(objRoid);
+                }            
+            }
+            foreach (var purgeRoid in purgeList)
+                voxelScans.Dictionary.Remove(purgeRoid);
+
+            Log.Line($"Received {invalid.Count} invalid asteroid IDs from AsteroidFilterAPI.  Removed {removed} active scans");
+        }
         private void OnEntityCreate(MyEntity entity)
         {
             if(entity is MyVoxelBase)
@@ -24,11 +43,11 @@ namespace Prospector2
                 else
                 {
                     var roid = entity as MyVoxelBase;
-                    if (roid.BoulderInfo != null)
+                    if (roid.BoulderInfo != null || roid.MarkedForClose || roid.Closed)
                         return;
 
                     roid.OnMarkForClose += Roid_OnMarkForClose;
-                    newRoids.TryAdd(roid, 0);
+                    entity.AddedToScene += addToStart => newRoids.TryAdd(roid, 0);
                 }
             }
             else if (entity is IMyOreDetector && !controlInit)

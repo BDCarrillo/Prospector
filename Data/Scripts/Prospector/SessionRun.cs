@@ -18,22 +18,23 @@ namespace Prospector2
         {
             Log.InitLogs();
             Networking.Register(this);
+            FilterNetwork.Register(this);
+            maxCheckDist = (uint)Math.Max(Session.SessionSettings.SyncDistance, Session.SessionSettings.ViewDistance);
+            maxCheckDist *= maxCheckDist;
+            if (client)
+            {
+                InitConfig();
+                if (serverName.Length > 0)
+                    LoadScans();
+                hudAPI = new HudAPIv2(InitMenu);
+                LoadOreTags();
+            }
             if (server)
             {
                 LoadConfigs();
                 LoadCustomOreTags();
                 MyVisualScriptLogicProvider.PlayerConnected += PlayerConnected;
                 serverName = string.Concat(Session.Name.Split(Path.GetInvalidFileNameChars()));
-            }
-            if (client)
-            {
-                InitConfig();
-                if(serverName.Length > 0)
-                    LoadScans();
-                hudAPI = new HudAPIv2(InitMenu);
-                maxCheckDist = (uint)Math.Max(Session.SessionSettings.SyncDistance, Session.SessionSettings.ViewDistance);
-                maxCheckDist *= maxCheckDist;
-                LoadOreTags();
             }
             if (client && server)
                 rcvdSettings = true; //SP workaround
@@ -147,6 +148,9 @@ namespace Prospector2
             Networking?.Unregister();
             Networking = null;
 
+            FilterNetwork?.Unregister();
+            FilterNetwork = null;
+
             //Data purge
             scannerTypes.Clear();
             serverList.cfgList.Clear();
@@ -158,6 +162,7 @@ namespace Prospector2
             controlledGrid = null; 
             oreDisplayName.Clear();
             planetMap.Clear();
+            filterInvalidIDs.Clear();
             Log.Close();
         }
         public override void SaveData()
